@@ -71,7 +71,7 @@ def main():
     d = mujoco.MjData(m)
     mocap = m.body("mocap_target").mocapid[0]
     d.mocap_pos[mocap] = target
-    renderer = mujoco.Renderer(m, height=360, width=480)
+    renderer = mujoco.Renderer(m, height=300, width=400)
     cam = mujoco.MjvCamera()
     cam.lookat[:] = [0.55, 0.0, 0.15]
     cam.distance, cam.azimuth, cam.elevation = 1.7, 140, -20
@@ -94,8 +94,8 @@ def main():
     if a.frame_only:
         Image.fromarray(frames[0]).save(out)
     else:
-        imgs = [Image.fromarray(f) for f in frames[::2]]  # 25 fps, real time
-        imgs[0].save(out, save_all=True, append_images=imgs[1:], duration=int(2000 * rig.CTRL_DT), loop=0, optimize=True)
+        imgs = [Image.fromarray(f) for f in frames[::3]]  # ~17 fps, real time; keeps GIFs ~1-2 MB for git
+        imgs[0].save(out, save_all=True, append_images=imgs[1:], duration=int(3000 * rig.CTRL_DT), loop=0, optimize=True)
     print("wrote", out)
 
 
