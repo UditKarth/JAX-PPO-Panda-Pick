@@ -61,9 +61,9 @@ def test_eval_success_definition_on_scripted_states(env):
     """Success is read from env state: a cube placed at the target passes, one on the table fails."""
     import evaluate
 
-    zero_policy = lambda obs: jp.zeros(obs.shape[:-1] + (rig.ACTION_DIM,))
+    zero_policy = lambda params, obs: jp.zeros(obs.shape[:-1] + (rig.ACTION_DIM,))
     run = evaluate.make_runner(env, zero_policy)
-    out = jax.device_get(run(jp.arange(4, dtype=jp.uint32) + rig.EVAL_SEED_BASE, jp.ones(4), jp.ones(4)))
+    out = jax.device_get(run({}, jp.arange(4, dtype=jp.uint32) + rig.EVAL_SEED_BASE, jp.ones(4), jp.ones(4)))
     assert not out["success"].any()  # cube stays on the table, targets are 0.2-0.4 m up
     assert (out["final_dist"] > 0.15).all()
     assert (out["box_z"] < 0.05).all()

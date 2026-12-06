@@ -14,12 +14,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.stats import binomtest
 
 import rig
+
+FIG = Path("results/figures")
 
 
 def load(run: Path, plan: str) -> dict:
@@ -64,8 +67,8 @@ def g1(runs: list[Path]):
         thresh = table["brax"]["mean"] - table["brax"]["spread"]
         table["G1"] = {"threshold": thresh, "pass": table["ours"]["mean"] >= thresh}
     print(json.dumps(table, indent=2))
-    Path("figures").mkdir(exist_ok=True)
-    Path("figures/g1.json").write_text(json.dumps(table, indent=2))
+    FIG.mkdir(parents=True, exist_ok=True)
+    (FIG / "g1.json").write_text(json.dumps(table, indent=2))
 
 
 def g2(runs: list[Path], algo: str):
@@ -107,8 +110,8 @@ def g2(runs: list[Path], algo: str):
     res["in_range_mean"] = {"nominal": float(np.mean(in_off)), "dr": float(np.mean(in_on))}
     res["nominal_cell"] = res["cells"][f"mu={rig.NOMINAL_FRICTION}|m=1.0"] if f"mu={rig.NOMINAL_FRICTION}|m=1.0" in res["cells"] else None
     print(json.dumps(res["preregistered"], indent=2))
-    Path("figures").mkdir(exist_ok=True)
-    Path(f"figures/g2_{algo}.json").write_text(json.dumps(res, indent=2))
+    FIG.mkdir(parents=True, exist_ok=True)
+    (FIG / f"g2_{algo}.json").write_text(json.dumps(res, indent=2))
 
     import matplotlib
 
@@ -133,16 +136,43 @@ def g2(runs: list[Path], algo: str):
         fig.colorbar(im, ax=ax, fraction=0.046)
     fig.suptitle(f"Success on held-out physics ({algo} PPO, {len(seeds)} seeds; * = outside DR training range)")
     fig.tight_layout()
-    fig.savefig(f"figures/g2_{algo}.png", dpi=150)
+    fig.savefig(FIG / f"g2_{algo}.png", dpi=150)
+
+
+def normcheck(runs: list[Path]):
+    """Obs dims whose running std is ~0 (clipped to 1e-6) in a run's checkpoints.
+
+    Such dims were constant in every batch so far (e.g. cube pose before first
+    contact); the first time they move, normalised inputs reach ~1e5 sigma.
+    """
+    import pickle
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    import ppo  # noqa: F401  (unpickles our Normalizer)
+
+    out = {}
+    for run in runs:
+        rows = []
+        for ck in sorted(run.glob("ckpt_*.pkl"))[1:]:
+            c = pickle.load(open(ck, "rb"))
+            norm = c["params"]["brax"][0] if c["algo"] == "brax" else c["params"]["norm"]
+            std = np.asarray(norm.std)
+            rows.append({"epoch": c["epoch"], "dims_std_lt_1e-4": np.where(std < 1e-4)[0].tolist()})
+        out[run.name] = rows
+        first = rows[0]["dims_std_lt_1e-4"] if rows else None
+        last = rows[-1]["dims_std_lt_1e-4"] if rows else None
+        print(f"{run.name}: tiny-std dims at epoch 1 {first}; at last epoch {last}")
+    FIG.mkdir(parents=True, exist_ok=True)
+    (FIG / "normcheck.json").write_text(json.dumps(out, indent=2))
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("gate", choices=["g1", "g2"])
+    p.add_argument("gate", choices=["g1", "g2", "normcheck"])
     p.add_argument("runs", nargs="+", type=Path)
     p.add_argument("--algo", default="brax")
     a = p.parse_args()
-    g1(a.runs) if a.gate == "g1" else g2(a.runs, a.algo)
+    {"g1": lambda: g1(a.runs), "g2": lambda: g2(a.runs, a.algo), "normcheck": lambda: normcheck(a.runs)}[a.gate]()
 
 
 if __name__ == "__main__":

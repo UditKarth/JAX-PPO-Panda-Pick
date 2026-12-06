@@ -46,15 +46,14 @@ def episode_plan(kind: str, n: int) -> list[tuple[int, float, float]]:
 
 
 def make_policy(ck: dict, env):
+    """Returns (apply(params, obs) -> action, params). apply depends only on the
+    network shape, so one compiled runner serves every checkpoint of a learner."""
     if ck["algo"] == "ours":
         import ppo
 
         params = jax.tree_util.tree_map(jp.asarray, ck["params"])
-        params["norm"] = ppo.Normalizer(*params["norm"]) if not isinstance(params["norm"], ppo.Normalizer) else params["norm"]
-        return lambda obs: ppo.deterministic_action(params, obs)
+        return ppo.deterministic_action, params
     if ck["algo"] == "brax":
-        import functools
-
         from brax.training.acme import running_statistics
         from brax.training.agents.ppo import networks as ppo_networks
 
@@ -66,15 +65,25 @@ def make_policy(ck: dict, env):
             policy_hidden_layer_sizes=cfg["policy_hidden"],
             value_hidden_layer_sizes=cfg["value_hidden"],
         )
-        params = jax.tree_util.tree_map(jp.asarray, ck["params"]["brax"])
-        infer = ppo_networks.make_inference_fn(net)(params, deterministic=True)
+        make_inf = ppo_networks.make_inference_fn(net)
         key = jax.random.PRNGKey(0)  # unused by the deterministic policy
-        return lambda obs: infer(obs, key)[0]
+
+        def apply(params, obs):
+            return make_inf(params, deterministic=True)(obs, key)[0]
+
+        return apply, jax.tree_util.tree_map(jp.asarray, ck["params"]["brax"])
     raise ValueError(ck["algo"])
 
 
-def make_runner(env, policy):
-    """Returns run(seeds, friction, mass) -> dict of per-episode arrays. One jit per batch size."""
+_RUNNERS: dict = {}
+
+
+def make_runner(env, policy_apply):
+    """run(params, seeds, friction, mass) -> per-episode arrays.
+
+    Cached per (env, policy_apply, network signature); jit then compiles once
+    per batch size, not once per checkpoint.
+    """
     from mujoco_playground._src.wrapper import BraxDomainRandomizationVmapWrapper
 
     import randomize
@@ -82,14 +91,14 @@ def make_runner(env, policy):
     box = env.mj_model.body("box").id
 
     @jax.jit
-    def run(seeds, friction, mass):
+    def run(params, seeds, friction, mass):
         fn = randomize.make_fixed_randomizer(env.mj_model, friction, mass)
         venv = BraxDomainRandomizationVmapWrapper(env, fn)
         state = venv.reset(jax.vmap(jax.random.PRNGKey)(seeds))
 
         def step(carry, _):
             state, terminated, ret = carry
-            nstate = venv.step(state, policy(state.obs))
+            nstate = venv.step(state, policy_apply(params, state.obs))
             alive = 1.0 - terminated
             ret = ret + alive * nstate.reward
             terminated = jp.maximum(terminated, nstate.done)
@@ -112,13 +121,21 @@ def make_runner(env, policy):
     return run
 
 
+def _runner_for(ck: dict, env):
+    apply, params = make_policy(ck, env)
+    key = (id(env), ck["algo"], tuple(ck["ppo"]["policy_hidden"]), tuple(ck["ppo"]["value_hidden"]), ck["ppo"]["normalize_observations"])
+    if key not in _RUNNERS:
+        _RUNNERS[key] = make_runner(env, apply)
+    return _RUNNERS[key], params
+
+
 def evaluate(ckpt_path: Path, plan_kind: str, n: int, batch: int, allow_rig_mismatch: bool = False, env=None) -> dict:
     with open(ckpt_path, "rb") as f:
         ck = pickle.load(f)
     if ck["rig_hash"] != rig.rig_hash() and not allow_rig_mismatch:
         raise RuntimeError(f"{ckpt_path}: rig hash {ck['rig_hash']} != current {rig.rig_hash()}")
     env = env or rig.make_env()
-    run = make_runner(env, make_policy(ck, env))
+    run, params = _runner_for(ck, env)
     plan = episode_plan(plan_kind, n)
     rows = []
     for i in range(0, len(plan), batch):
@@ -126,7 +143,7 @@ def evaluate(ckpt_path: Path, plan_kind: str, n: int, batch: int, allow_rig_mism
         pad = batch - len(chunk)
         chunk_p = chunk + [chunk[-1]] * pad  # keep one compiled shape
         seeds, mu, ms = (np.array(c) for c in zip(*chunk_p))
-        out = jax.device_get(run(jp.asarray(seeds, jp.uint32), jp.asarray(mu), jp.asarray(ms)))
+        out = jax.device_get(run(params, jp.asarray(seeds, jp.uint32), jp.asarray(mu), jp.asarray(ms)))
         for j, (s, f, m) in enumerate(chunk):
             rows.append(
                 {"episode_seed": int(s), "friction": float(f), "mass_scale": float(m), **{k: (bool(v[j]) if v.dtype == bool else float(v[j])) for k, v in out.items()}}

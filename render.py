@@ -1,4 +1,4 @@
-"""Render one evaluation episode of a checkpoint: MJX rollout, CPU MuJoCo replay to mp4.
+"""Render one evaluation episode of a checkpoint: MJX rollout, CPU MuJoCo replay to GIF.
 
   python render.py runs/brax_dr-off_s0/final.pkl --seed 100000 [--friction 1.0 --mass 1.0]
 
@@ -32,7 +32,7 @@ import evaluate  # noqa: E402
 import randomize  # noqa: E402
 
 
-def rollout_qpos(env, policy, seed, friction, mass):
+def rollout_qpos(env, policy_apply, params, seed, friction, mass):
     from mujoco_playground._src.wrapper import BraxDomainRandomizationVmapWrapper
 
     fn = randomize.make_fixed_randomizer(env.mj_model, [friction], [mass])
@@ -43,7 +43,7 @@ def rollout_qpos(env, policy, seed, friction, mass):
         s = venv.reset(key[None])
 
         def step(s, _):
-            s = venv.step(s, policy(s.obs))
+            s = venv.step(s, policy_apply(params, s.obs))
             return s, s.data.qpos[0]
 
         s, qs = jax.lax.scan(step, s, None, length=rig.EPISODE_LENGTH)
@@ -64,7 +64,8 @@ def main():
 
     ck = pickle.load(open(a.ckpt, "rb"))
     env = rig.make_env()
-    qs, target, _ = rollout_qpos(env, evaluate.make_policy(ck, env), a.seed, a.friction, a.mass)
+    apply, params = evaluate.make_policy(ck, env)
+    qs, target, _ = rollout_qpos(env, apply, params, a.seed, a.friction, a.mass)
 
     m = env.mj_model
     d = mujoco.MjData(m)
@@ -86,13 +87,15 @@ def main():
     mujoco.mj_forward(m, d)
     dist = float(np.linalg.norm(d.xpos[box] - target))
     print(f"final dist {dist:.3f} m -> success={dist < rig.SUCCESS_TOL_M} (box z {d.xpos[box][2]:.3f})")
-    out = a.out or a.ckpt.parent / f"{a.ckpt.stem}_seed{a.seed}_mu{a.friction}_m{a.mass}.{'png' if a.frame_only else 'mp4'}"
-    import mediapy
+    out = a.out or a.ckpt.parent / f"{a.ckpt.stem}_seed{a.seed}_mu{a.friction}_m{a.mass}.{'png' if a.frame_only else 'gif'}"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    from PIL import Image  # GIF via Pillow: no ffmpeg needed on the GPU box
 
     if a.frame_only:
-        mediapy.write_image(out, frames[0])
+        Image.fromarray(frames[0]).save(out)
     else:
-        mediapy.write_video(out, frames, fps=int(round(1 / rig.CTRL_DT)))
+        imgs = [Image.fromarray(f) for f in frames[::2]]  # 25 fps, real time
+        imgs[0].save(out, save_all=True, append_images=imgs[1:], duration=int(2000 * rig.CTRL_DT), loop=0, optimize=True)
     print("wrote", out)
 
 

@@ -70,6 +70,7 @@ def main():
         "algo": a.algo,
         "seed": a.seed,
         "dr": a.dr,
+        "tag": a.tag,
         "ppo": cfg,
         "schedule": sched,
         "overrides": a.set,
