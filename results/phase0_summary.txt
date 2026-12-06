@@ -1,0 +1,5 @@
+device: cuda:0 | matmul precision: highest
+env steps: 24576000 | total wall-clock (s): 253.8
+median env-steps/s (excl. first epoch): 129754
+success on 1024 held-out eps: 0.9970703125 | reached box: 0.9970703125 | mean final dist: 0.009
+G0: watch results/videos/phase0_*.gif. Pass = the cube is lifted to the red target.

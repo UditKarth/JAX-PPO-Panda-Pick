@@ -1,0 +1,12 @@
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+final dist 0.021 m -> success=True (box z 0.280)
+wrote /home/udste/JAX-PPO-Panda-Pick/results/videos/phase0_brax_s0_ep100000.gif
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+final dist 0.016 m -> success=True (box z 0.368)
+wrote /home/udste/JAX-PPO-Panda-Pick/results/videos/phase0_brax_s0_ep100001.gif
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+final dist 0.003 m -> success=True (box z 0.248)
+wrote /home/udste/JAX-PPO-Panda-Pick/results/videos/phase0_brax_s0_ep100002.gif
