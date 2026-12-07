@@ -237,22 +237,90 @@ def normcheck(runs: list[Path]):
             c = pickle.load(open(ck, "rb"))
             norm = c["params"]["brax"][0] if c["algo"] == "brax" else c["params"]["norm"]
             std = np.asarray(norm.std)
-            rows.append({"epoch": c["epoch"], "dims_std_lt_1e-4": np.where(std < 1e-4)[0].tolist()})
+            # Also the opposite failure (Phase 2): a diverging sim sample drives a
+            # dim's std to ~1e6, and every ordinary value of it normalises to ~0.
+            rows.append({"epoch": c["epoch"], "dims_std_lt_1e-4": np.where(std < 1e-4)[0].tolist(), "dims_std_gt_100": np.where(std > 100)[0].tolist(), "max_std": float(std.max())})
         out[run.name] = rows
         first = rows[0]["dims_std_lt_1e-4"] if rows else None
         last = rows[-1]["dims_std_lt_1e-4"] if rows else None
-        print(f"{run.name}: tiny-std dims at epoch 1 {first}; at last epoch {last}")
+        big = rows[-1]["dims_std_gt_100"] if rows else None
+        print(f"{run.name}: tiny-std dims at epoch 1 {first}; at last epoch {last}; std > 100 at last epoch {big}")
     FIG.mkdir(parents=True, exist_ok=True)
     (FIG / "normcheck.json").write_text(json.dumps(out, indent=2))
 
 
+def sweep(curves_json: Path):
+    """Table + figure for the num_envs sweep, from curves.py output (no rollouts)."""
+    d = json.loads(curves_json.read_text())
+    thr = d["summary"]["threshold_success"]
+    rows = []
+    for group, runs in d["series"].items():
+        tag = group.split()[-1]
+        n = int(tag[4:]) if tag.startswith("envs") else rig.PPO["num_envs"]
+        for r in runs:
+            t = r["timing"]
+            rows.append({
+                "num_envs": n, "run": r["run"],
+                "steady_env_steps_per_s": t["steady_env_steps_per_s"],
+                "compile_overhead_s": t["compile_overhead_s"],
+                "wall_seconds": t["wall_seconds"],
+                "time_to_threshold_s": r["time_to_threshold_s"],
+                "takeoff_steps": r.get("takeoff_steps"),
+                "final_success": r["success"][-1],
+            })
+    rows.sort(key=lambda x: (x["num_envs"], x["run"]))
+    table = {}
+    for n in sorted({r["num_envs"] for r in rows}):
+        rs = [r for r in rows if r["num_envs"] == n]
+        tt = [r["time_to_threshold_s"] for r in rs]
+        table[n] = {
+            "n_seeds": len(rs),
+            "steady_sps_median": float(np.median([r["steady_env_steps_per_s"] for r in rs])),
+            "wall_s_median": float(np.median([r["wall_seconds"] for r in rs])),
+            "compile_s_median": float(np.median([r["compile_overhead_s"] for r in rs])),
+            "time_to_threshold_s": tt,
+            "reached_threshold": sum(x is not None for x in tt),
+            "final_success": [r["final_success"] for r in rs],
+        }
+        print(f"num_envs {n:5d}: {table[n]['steady_sps_median']:9.0f} steps/s steady, wall {table[n]['wall_s_median']:.0f} s, "
+              f"compile {table[n]['compile_s_median']:.0f} s, time to {thr:.0%}: {[None if x is None else round(x) for x in tt]}")
+    FIG.mkdir(parents=True, exist_ok=True)
+    (FIG / "sweep_table.json").write_text(json.dumps({"threshold_success": thr, "table": table, "runs": rows}, indent=2))
+
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+    ns = [r["num_envs"] for r in rows]
+    axes[0].scatter(ns, [r["steady_env_steps_per_s"] / 1e3 for r in rows])
+    axes[0].set_ylabel("steady env-steps/s (k)")
+    hit = [r for r in rows if r["time_to_threshold_s"] is not None]
+    miss = [r for r in rows if r["time_to_threshold_s"] is None]
+    axes[1].scatter([r["num_envs"] for r in hit], [r["time_to_threshold_s"] for r in hit], label="reached")
+    if miss:
+        top = max([r["wall_seconds"] for r in rows] + [r["time_to_threshold_s"] for r in hit])
+        axes[1].scatter([r["num_envs"] for r in miss], [top] * len(miss), marker="x", color="C3", label="never reached (plotted at max wall)")
+    axes[1].set_ylabel(f"wall-clock to {thr:.0%} success (s)")
+    axes[1].legend(fontsize=8)
+    for ax in axes:
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(sorted(set(ns)), [str(n) for n in sorted(set(ns))])
+        ax.set_xlabel("num_envs (same env-step budget and SGD updates)")
+    fig.suptitle("Our PPO on PandaPickCube, RTX 4090: one point per training seed")
+    fig.tight_layout()
+    fig.savefig(FIG / "sweep_table.png", dpi=150)
+    print("wrote", FIG / "sweep_table.png")
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("gate", choices=["g1", "g2", "normcheck"])
+    p.add_argument("gate", choices=["g1", "g2", "normcheck", "sweep"])
     p.add_argument("runs", nargs="+", type=Path)
     p.add_argument("--algo", default="brax")
     a = p.parse_args()
-    {"g1": lambda: g1(a.runs), "g2": lambda: g2(a.runs, a.algo), "normcheck": lambda: normcheck(a.runs)}[a.gate]()
+    {"g1": lambda: g1(a.runs), "g2": lambda: g2(a.runs, a.algo), "normcheck": lambda: normcheck(a.runs), "sweep": lambda: sweep(a.runs[0])}[a.gate]()
 
 
 if __name__ == "__main__":

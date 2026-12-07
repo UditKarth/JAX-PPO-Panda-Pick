@@ -2,7 +2,33 @@
 
 PPO written from scratch in JAX (`ppo.py`: `jit` / `vmap` / `lax.scan`, no Brax imports), trained on MuJoCo Playground's MJX `PandaPickCube` and matched against Brax PPO on an identical env, wrapper and schedule. A second experiment then trains with domain randomization and compares it to nominal training on a held-out friction × mass grid.
 
-*Results: pending (first GPU runs not done yet).*
+## Results (RTX 4090, WSL2, 24.58M env steps per run)
+
+![our PPO, held-out episode](results/videos/phase1_ours_s0_ep100000.gif)
+
+**Our PPO matches Brax PPO** on the same env, wrapper and schedule (`results/figures/g1.json`, 1024 held-out episodes per run):
+
+| | Our PPO (seeds 0 / 1 / 2) | Brax PPO (seeds 0 / 1 / 2) |
+|---|---|---|
+| Success (cube within 5 cm of target) | 99.1 / 99.7 / 98.9% | 99.1 / 81.9 / 99.3% |
+| Success within 2 cm | 91.5 / 88.2 / 95.5% | 91.0 / 37.0 / 84.9% |
+| Steady env-steps/s | 131k / 144k / 129k | 127k / 142k / 137k |
+| JIT compile + warm-up | 35 / 44 / 36 s | 64 / 71 / 70 s |
+| Total wall-clock | 223 / 215 / 226 s | 258 / 244 / 250 s |
+
+![learning curves](results/figures/phase1_curves.png)
+
+- The task is learned as a phase transition: success stays at 0, then jumps to ~1 within one or two epochs, at a seed-dependent point (epoch 13–22 of 30 for ours, 13–30 for Brax). Brax seed 1 took off in the last epoch, so it explains nearly all of the gap in the table. With three seeds the claim is parity, not superiority; the episode-level McNemar and Wilcoxon tests in `g1.json` are conditional on these particular training runs.
+- Per-step throughput is the same; ours compiles in about half the time, so it finishes 10–15% sooner.
+
+**Domain randomization: no valid comparison, and the reason is the finding** (`results/figures/g2_ours.png`, Journal entries in the project vault):
+
+- Training with cube mass ×U(0.5, 2) and cube/finger friction U(0.4, 1.2) failed on both seeds: nominal success 0%.
+- Cause: at low friction and light mass, MJX with Playground's fast settings (5 solver iterations, 5 ms step) diverges. Just before it produces NaN, the cube spins at huge but finite angular velocity. One such sample moves PPO's running observation normaliser to mean 8e8, std 1e6 on those dims, after which every normal reading normalises to ~0 and the policy collapses. A guard that zeroes NaN rewards (kept in `ppo.py`) is not enough. Brax's PPO uses the same normaliser design.
+- The nominal-trained policies stay at 94–100% success for friction ≥ 0.8 up to 2× cube mass, and degrade at 3× mass and at friction ≤ 0.4. At friction 0.2 many episodes end in simulator divergence, which counts as failure.
+
+**Scaling with num_envs:** *pending (`scripts/03b_phase2_fallback_sweep.sh`).*
+
 
 ## Running it (GPU box)
 
@@ -17,8 +43,8 @@ bash scripts/02_phase1_ours_vs_brax.sh   # 3 seeds each, curves, G1 verdict
 bash scripts/99_publish.sh phase1
 bash scripts/03_phase2_dr.sh ours        # or: brax, if G1 failed
 bash scripts/99_publish.sh phase2
-# only if Phase 1 overran instead of 03:
-bash scripts/03b_phase2_fallback_sweep.sh
+bash scripts/03b_phase2_fallback_sweep.sh   # num_envs sweep (run here because DR gave no valid comparison)
+bash scripts/99_publish.sh sweep
 ```
 
 Then `git pull` on any other machine to get `results/`.
@@ -31,7 +57,7 @@ All timings use a monotonic clock (WSL2's `time.time()` stepped backwards mid-ru
 | `01_phase0_reference.sh` | brax s0 | `phase0_summary.txt`, `runs/brax_dr-off_s0/`, `videos/phase0_*.gif`, `figures/normcheck.json` |
 | `02_phase1_ours_vs_brax.sh` | ours s0–2, brax s1–2 | `figures/phase1_curves.{png,json}`, `figures/g1.json`, `videos/phase1_*.gif` |
 | `03_phase2_dr.sh <trainer>` | nominal + DR, s0–1 | `figures/g2_<trainer>.{png,json}`, `videos/phase2_*.gif` |
-| `03b_phase2_fallback_sweep.sh` | brax at 512 / 8192 envs | `figures/sweep_num_envs.{png,json}` |
+| `03b_phase2_fallback_sweep.sh` | ours at 512 / 8192 envs, s0–1 | `figures/sweep_num_envs.{png,json}`, `figures/sweep_table.{png,json}` |
 | `99_publish.sh <label>` | – | commits and pushes `results/` (refuses if code is uncommitted) |
 
 Every run's folder in `results/runs/<algo>_dr-<off|on>_s<seed>/` holds `config.json` (full config, rig hash, device, timing), `metrics.jsonl` (per epoch: losses, env-steps/s, wall-clock), `final.pkl` (final policy) and `eval_*/final/{summary.json,episodes.jsonl}`. Logs of every command are in `results/logs/`.
