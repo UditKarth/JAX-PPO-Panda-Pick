@@ -1,0 +1,70 @@
+{
+  "ours": {
+    "runs": [
+      "ours_dr-off_s0",
+      "ours_dr-off_s1",
+      "ours_dr-off_s2"
+    ],
+    "success": [
+      0.9912109375,
+      0.9970703125,
+      0.9892578125
+    ],
+    "mean": 0.9925130208333334,
+    "spread": 0.0078125,
+    "success_at_2cm": [
+      0.9150390625,
+      0.8818359375,
+      0.955078125
+    ],
+    "median_final_dist_m": [
+      0.006138879572972655,
+      0.004754425957798958,
+      0.003105137264356017
+    ]
+  },
+  "brax": {
+    "runs": [
+      "brax_dr-off_s0",
+      "brax_dr-off_s1",
+      "brax_dr-off_s2"
+    ],
+    "success": [
+      0.9912109375,
+      0.8193359375,
+      0.9931640625
+    ],
+    "mean": 0.9345703125,
+    "spread": 0.173828125,
+    "success_at_2cm": [
+      0.91015625,
+      0.3701171875,
+      0.8486328125
+    ],
+    "median_final_dist_m": [
+      0.004584267269819975,
+      0.02556696441024542,
+      0.006250903708860278
+    ]
+  },
+  "pooled_mcnemar_ours_vs_brax": {
+    "a_only": 188,
+    "b_only": 10,
+    "p_exact": 1.0644556810915939e-43
+  },
+  "secondary_paired_final_dist": {
+    "median_diff_ours_minus_brax_m": -0.003516639641020447,
+    "wilcoxon_p": 1.0011998258960823e-268,
+    "n_pairs": 3072,
+    "n_terminated_excluded": 0
+  },
+  "pooled_mcnemar_2cm_ours_vs_brax": {
+    "a_only": 662,
+    "b_only": 24,
+    "p_exact": 8.179967946257726e-163
+  },
+  "G1": {
+    "threshold": 0.7607421875,
+    "pass": true
+  }
+}

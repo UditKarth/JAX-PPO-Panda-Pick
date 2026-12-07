@@ -1,0 +1,20 @@
+{
+  "checkpoint": "runs/ours_dr-off_s2/ckpt_021.pkl",
+  "algo": "ours",
+  "epoch": 21,
+  "env_steps": 17203200,
+  "rig_hash": "92f2dea1d595",
+  "plan": "nominal",
+  "n_episodes": 256,
+  "success_rate": 0.98828125,
+  "mean_final_dist": 0.013523193943342449,
+  "terminated_rate": 0.0,
+  "reached_box_rate": 0.98828125,
+  "cells": null,
+  "seed_range": [
+    100000,
+    100255
+  ],
+  "success_tol_m": 0.05,
+  "policy": "deterministic tanh(mean)"
+}

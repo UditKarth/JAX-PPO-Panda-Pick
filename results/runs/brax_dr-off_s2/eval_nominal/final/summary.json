@@ -1,0 +1,20 @@
+{
+  "checkpoint": "runs/brax_dr-off_s2/final.pkl",
+  "algo": "brax",
+  "epoch": 30,
+  "env_steps": 24576000,
+  "rig_hash": "92f2dea1d595",
+  "plan": "nominal",
+  "n_episodes": 1024,
+  "success_rate": 0.9931640625,
+  "mean_final_dist": 0.012848364060573658,
+  "terminated_rate": 0.0,
+  "reached_box_rate": 0.994140625,
+  "cells": null,
+  "seed_range": [
+    100000,
+    101023
+  ],
+  "success_tol_m": 0.05,
+  "policy": "deterministic tanh(mean)"
+}

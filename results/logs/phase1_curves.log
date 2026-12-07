@@ -1,0 +1,51 @@
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+E1206 17:54:16.176618    8717 cuda_timer.cc:87] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+brax_dr-off_s0 final success 0.9921875
+brax_dr-off_s1 final success 0.80859375
+brax_dr-off_s2 final success 0.99609375
+ours_dr-off_s0 final success 0.9921875
+ours_dr-off_s1 final success 1.0
+ours_dr-off_s2 final success 0.99609375
+{
+  "threshold_success": 0.896484375,
+  "groups": {
+    "brax": {
+      "final_success_mean": 0.9322916666666666,
+      "final_success_per_run": [
+        0.9921875,
+        0.80859375,
+        0.99609375
+      ],
+      "time_to_threshold_s": [
+        149.568425232,
+        null,
+        161.90913924799997
+      ],
+      "steps_to_threshold": [
+        10649600,
+        null,
+        13107200
+      ]
+    },
+    "ours": {
+      "final_success_mean": 0.99609375,
+      "final_success_per_run": [
+        0.9921875,
+        1.0,
+        0.99609375
+      ],
+      "time_to_threshold_s": [
+        123.533802111,
+        167.36654071199996,
+        130.27945112600014
+      ],
+      "steps_to_threshold": [
+        11468800,
+        18022400,
+        12288000
+      ]
+    }
+  }
+}
+wrote results/figures/phase1_curves.png

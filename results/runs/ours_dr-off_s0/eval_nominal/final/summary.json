@@ -1,0 +1,20 @@
+{
+  "checkpoint": "runs/ours_dr-off_s0/final.pkl",
+  "algo": "ours",
+  "epoch": 30,
+  "env_steps": 24576000,
+  "rig_hash": "92f2dea1d595",
+  "plan": "nominal",
+  "n_episodes": 1024,
+  "success_rate": 0.9912109375,
+  "mean_final_dist": 0.011647830360743683,
+  "terminated_rate": 0.0,
+  "reached_box_rate": 0.9921875,
+  "cells": null,
+  "seed_range": [
+    100000,
+    101023
+  ],
+  "success_tol_m": 0.05,
+  "policy": "deterministic tanh(mean)"
+}
