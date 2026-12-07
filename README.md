@@ -27,7 +27,18 @@ PPO written from scratch in JAX (`ppo.py`: `jit` / `vmap` / `lax.scan`, no Brax 
 - Cause: at low friction and light mass, MJX with Playground's fast settings (5 solver iterations, 5 ms step) diverges. Just before it produces NaN, the cube spins at huge but finite angular velocity. One such sample moves PPO's running observation normaliser to mean 8e8, std 1e6 on those dims, after which every normal reading normalises to ~0 and the policy collapses. A guard that zeroes NaN rewards (kept in `ppo.py`) is not enough. Brax's PPO uses the same normaliser design.
 - The nominal-trained policies stay at 94–100% success for friction ≥ 0.8 up to 2× cube mass, and degrade at 3× mass and at friction ≤ 0.4. At friction 0.2 many episodes end in simulator divergence, which counts as failure.
 
-**Scaling with num_envs:** *pending (`scripts/03b_phase2_fallback_sweep.sh`).*
+**Scaling with num_envs** (our PPO; same env-step budget and same number of gradient updates; `results/figures/sweep_table.{png,json}`):
+
+| num_envs | Seeds | Steady env-steps/s | Total wall-clock | Wall-clock to 90% success |
+|---|---|---|---|---|
+| 512 | 2 | 49k | 559 s | 261 / 307 s |
+| 2048 | 3 | 131k | 223 s | 124 / 167 / 130 s |
+| 8192 | 2 | 260k | 123 s | never (see below) |
+
+![num_envs sweep](results/figures/sweep_table.png)
+
+- Throughput scales 2.7× from 512 to 2048 envs and 2.0× more at 8192. At 512 and 2048 learning takes off at the same env step (10.6–11.5M for 4 of 5 seeds), so the wall-clock gain is pure throughput.
+- **8192 envs never learned, because of the schedule, not the learner.** Both learners copy Brax's schedule, which fully resets every env once per epoch, and an epoch is a fixed 819,200 env steps. At 8192 envs that is 100 steps per env, so no episode ever reached its end at step 150 (truncation fraction 0.0 in every epoch). The policy never experienced the last third of an episode, where the cube is carried into the target. The 8192 throughput number is valid; its learning result is not a statement about large batches.
 
 
 ## Running it (GPU box)
