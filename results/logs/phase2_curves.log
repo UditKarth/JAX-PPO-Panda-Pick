@@ -48,3 +48,53 @@ ours_dr-on_s1 final success 0.0
   }
 }
 wrote results/figures/phase2_curves_ours.png
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+ours_dr-off_s0 final success 0.9921875
+ours_dr-off_s1 final success 1.0
+ours_dr-on_s0 final success 0.0
+ours_dr-on_s1 final success 0.0
+{
+  "threshold_success": 0.896484375,
+  "groups": {
+    "ours": {
+      "final_success_mean": 0.99609375,
+      "final_success_per_run": [
+        0.9921875,
+        1.0
+      ],
+      "time_to_threshold_s": [
+        123.533802111,
+        167.36654071199996
+      ],
+      "steps_to_threshold": [
+        11468800,
+        18022400
+      ],
+      "takeoff_steps": [
+        10649600,
+        18022400
+      ]
+    },
+    "ours dr-on": {
+      "final_success_mean": 0.0,
+      "final_success_per_run": [
+        0.0,
+        0.0
+      ],
+      "time_to_threshold_s": [
+        null,
+        null
+      ],
+      "steps_to_threshold": [
+        null,
+        null
+      ],
+      "takeoff_steps": [
+        null,
+        null
+      ]
+    }
+  }
+}
+wrote results/figures/phase2_curves_ours.png

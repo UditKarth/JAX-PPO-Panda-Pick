@@ -7,9 +7,9 @@
   "plan": "nominal",
   "n_episodes": 256,
   "success_rate": 0.0,
-  "mean_final_dist": 0.3889492544112727,
-  "terminated_rate": 0.00390625,
-  "reached_box_rate": 0.0,
+  "mean_final_dist": 0.3854823585716076,
+  "terminated_rate": 0.0,
+  "reached_box_rate": 0.01171875,
   "cells": null,
   "seed_range": [
     100000,

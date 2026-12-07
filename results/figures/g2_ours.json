@@ -38,20 +38,20 @@
       "p_exact": 1.0
     },
     "mu=0.4|m=0.5": {
-      "nominal": 0.4921875,
+      "nominal": 0.546875,
       "dr": 0.0,
       "out_of_range": false,
-      "a_only": 63,
+      "a_only": 70,
       "b_only": 0,
-      "p_exact": 2.168404344971009e-19
+      "p_exact": 1.6940658945086007e-21
     },
     "mu=0.4|m=1.0": {
-      "nominal": 0.7734375,
+      "nominal": 0.7890625,
       "dr": 0.0,
       "out_of_range": false,
-      "a_only": 99,
+      "a_only": 101,
       "b_only": 0,
-      "p_exact": 3.1554436208840472e-30
+      "p_exact": 7.888609052210118e-31
     },
     "mu=0.4|m=2.0": {
       "nominal": 0.0,
@@ -134,12 +134,12 @@
       "p_exact": 3.944304526105059e-31
     },
     "mu=1.6|m=0.5": {
-      "nominal": 0.9921875,
+      "nominal": 1.0,
       "dr": 0.0,
       "out_of_range": true,
-      "a_only": 127,
+      "a_only": 128,
       "b_only": 0,
-      "p_exact": 1.1754943508222875e-38
+      "p_exact": 5.877471754111438e-39
     },
     "mu=1.6|m=1.0": {
       "nominal": 0.984375,
@@ -150,30 +150,30 @@
       "p_exact": 2.350988701644575e-38
     },
     "mu=1.6|m=2.0": {
-      "nominal": 0.9765625,
+      "nominal": 0.96875,
       "dr": 0.0,
       "out_of_range": true,
-      "a_only": 125,
+      "a_only": 124,
       "b_only": 0,
-      "p_exact": 4.70197740328915e-38
+      "p_exact": 9.4039548065783e-38
     },
     "mu=1.6|m=3.0": {
-      "nominal": 0.8671875,
+      "nominal": 0.8515625,
       "dr": 0.0,
       "out_of_range": true,
-      "a_only": 111,
+      "a_only": 109,
       "b_only": 0,
-      "p_exact": 7.703719777548943e-34
+      "p_exact": 3.0814879110195774e-33
     }
   },
   "preregistered": {
     "metric": "mean success over out-of-range cells",
-    "nominal": 0.4524147727272727,
+    "nominal": 0.4509943181818182,
     "dr": 0.0,
     "n_paired": 1408,
-    "a_only": 637,
+    "a_only": 635,
     "b_only": 0,
-    "p_exact": 3.506894958413445e-192
+    "p_exact": 1.402757983365378e-191
   },
   "takeoff_guard": {
     "last_ckpt_nominal_success": {
@@ -192,7 +192,7 @@
     "secondary_preregistered": null
   },
   "in_range_mean": {
-    "nominal": 0.7951388888888888,
+    "nominal": 0.8029513888888888,
     "dr": 0.0
   },
   "nominal_cell": null

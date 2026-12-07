@@ -7,8 +7,8 @@
   "plan": "nominal",
   "n_episodes": 256,
   "success_rate": 0.0,
-  "mean_final_dist": NaN,
-  "terminated_rate": 1.0,
+  "mean_final_dist": 0.3735228740843013,
+  "terminated_rate": 0.0,
   "reached_box_rate": 0.0,
   "cells": null,
   "seed_range": [

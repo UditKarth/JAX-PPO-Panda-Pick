@@ -8,3 +8,13 @@ WARNING: G2 confounded: ['ours_dr-on_s0', 'ours_dr-on_s1'] never reached 50% nom
   "b_only": 0,
   "p_exact": 3.506894958413445e-192
 }
+WARNING: G2 confounded: ['ours_dr-on_s0', 'ours_dr-on_s1'] never reached 50% nominal success; see takeoff_guard in g2_ours.json
+{
+  "metric": "mean success over out-of-range cells",
+  "nominal": 0.4509943181818182,
+  "dr": 0.0,
+  "n_paired": 1408,
+  "a_only": 635,
+  "b_only": 0,
+  "p_exact": 1.402757983365378e-191
+}
