@@ -1,0 +1,4 @@
+num_envs   512:     48623 steps/s steady, wall 559 s, compile 53 s, time to 90%: [261, 307]
+num_envs  2048:    130778 steps/s steady, wall 223 s, compile 36 s, time to 90%: [124, 167, 130]
+num_envs  8192:    259787 steps/s steady, wall 123 s, compile 28 s, time to 90%: [None, None]
+wrote results/figures/sweep_table.png

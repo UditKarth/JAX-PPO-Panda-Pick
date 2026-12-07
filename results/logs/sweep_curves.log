@@ -1,0 +1,76 @@
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+ours_dr-off_s0 final success 0.9921875
+ours_dr-off_s0_envs512 final success 0.99609375
+ours_dr-off_s0_envs8192 final success 0.0
+ours_dr-off_s1 final success 1.0
+ours_dr-off_s1_envs512 final success 0.99609375
+ours_dr-off_s1_envs8192 final success 0.0
+ours_dr-off_s2 final success 0.99609375
+{
+  "threshold_success": 0.896484375,
+  "groups": {
+    "ours": {
+      "final_success_mean": 0.99609375,
+      "final_success_per_run": [
+        0.9921875,
+        1.0,
+        0.99609375
+      ],
+      "time_to_threshold_s": [
+        123.533802111,
+        167.36654071199996,
+        130.27945112600014
+      ],
+      "steps_to_threshold": [
+        11468800,
+        18022400,
+        12288000
+      ],
+      "takeoff_steps": [
+        10649600,
+        18022400,
+        10649600
+      ]
+    },
+    "ours envs512": {
+      "final_success_mean": 0.99609375,
+      "final_success_per_run": [
+        0.99609375,
+        0.99609375
+      ],
+      "time_to_threshold_s": [
+        260.62921547800033,
+        307.43513078199976
+      ],
+      "steps_to_threshold": [
+        10649600,
+        12288000
+      ],
+      "takeoff_steps": [
+        10649600,
+        11468800
+      ]
+    },
+    "ours envs8192": {
+      "final_success_mean": 0.0,
+      "final_success_per_run": [
+        0.0,
+        0.0
+      ],
+      "time_to_threshold_s": [
+        null,
+        null
+      ],
+      "steps_to_threshold": [
+        null,
+        null
+      ],
+      "takeoff_steps": [
+        null,
+        null
+      ]
+    }
+  }
+}
+wrote results/figures/sweep_num_envs.png

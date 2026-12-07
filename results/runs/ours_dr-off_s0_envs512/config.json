@@ -1,0 +1,165 @@
+{
+  "algo": "ours",
+  "seed": 0,
+  "dr": "off",
+  "tag": "envs512",
+  "ppo": {
+    "num_timesteps": 20000000,
+    "num_envs": 512,
+    "batch_size": 512,
+    "num_minibatches": 32,
+    "unroll_length": 10,
+    "num_updates_per_batch": 8,
+    "discounting": 0.97,
+    "learning_rate": 0.001,
+    "entropy_cost": 0.02,
+    "reward_scaling": 1.0,
+    "clipping_epsilon": 0.3,
+    "gae_lambda": 0.95,
+    "normalize_observations": true,
+    "policy_hidden": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "value_hidden": [
+      256,
+      256,
+      256,
+      256,
+      256
+    ],
+    "num_evals": 4,
+    "num_resets_per_eval": 10
+  },
+  "schedule": {
+    "env_steps_per_train_step": 163840,
+    "train_steps_per_epoch": 5,
+    "n_epochs": 30,
+    "total_env_steps": 24576000,
+    "unrolls_per_train_step": 32
+  },
+  "overrides": [
+    "num_envs=512"
+  ],
+  "rig_hash": "92f2dea1d595",
+  "rig": {
+    "PLAYGROUND_VERSION": "0.2.0",
+    "BRAX_VERSION": "0.14.2",
+    "MUJOCO_VERSION": "3.6.0",
+    "JAX_VERSION": "0.9.1",
+    "ENV_NAME": "PandaPickCube",
+    "IMPL": "jax",
+    "CTRL_DT": 0.02,
+    "SIM_DT": 0.005,
+    "EPISODE_LENGTH": 150,
+    "ACTION_REPEAT": 1,
+    "OBS_DIM": 66,
+    "ACTION_DIM": 8,
+    "SUCCESS_TOL_M": 0.05,
+    "FRICTION_GEOMS": [
+      "box",
+      "left_finger_pad",
+      "right_finger_pad"
+    ],
+    "DR_FRICTION_RANGE": [
+      0.4,
+      1.2
+    ],
+    "DR_MASS_SCALE_RANGE": [
+      0.5,
+      2.0
+    ],
+    "NOMINAL_FRICTION": 1.0,
+    "NOMINAL_BOX_MASS": 0.096,
+    "EVAL_FRICTIONS": [
+      0.2,
+      0.4,
+      0.8,
+      1.2,
+      1.6
+    ],
+    "EVAL_MASS_SCALES": [
+      0.5,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "EVAL_SEED_BASE": 100000,
+    "PPO": {
+      "num_timesteps": 20000000,
+      "num_envs": 2048,
+      "batch_size": 512,
+      "num_minibatches": 32,
+      "unroll_length": 10,
+      "num_updates_per_batch": 8,
+      "discounting": 0.97,
+      "learning_rate": 0.001,
+      "entropy_cost": 0.02,
+      "reward_scaling": 1.0,
+      "clipping_epsilon": 0.3,
+      "gae_lambda": 0.95,
+      "normalize_observations": true,
+      "policy_hidden": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "value_hidden": [
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "num_evals": 4,
+      "num_resets_per_eval": 10
+    }
+  },
+  "backend": "gpu",
+  "device": "cuda:0",
+  "matmul_precision": "highest",
+  "clock": "monotonic",
+  "nonfinite_guard": true,
+  "timing": {
+    "first_epoch_seconds_incl_compile": 59.5949635399993,
+    "train_seconds_excl_first_epoch": 494.45974344200204,
+    "wall_seconds": 556.7076876620004,
+    "steady_env_steps_per_s": 50891.773846061435,
+    "epoch_wall_s": [
+      59.627,
+      17.962,
+      15.999,
+      15.98,
+      15.66,
+      15.973,
+      16.195,
+      15.879,
+      15.807,
+      15.394,
+      15.185,
+      18.0,
+      21.144,
+      14.643,
+      14.597,
+      18.611,
+      18.737,
+      19.02,
+      19.525,
+      19.185,
+      19.325,
+      19.058,
+      17.453,
+      17.873,
+      17.733,
+      15.854,
+      15.696,
+      15.855,
+      15.817,
+      17.027
+    ],
+    "compile_overhead_s": 73.73014275699188
+  }
+}
