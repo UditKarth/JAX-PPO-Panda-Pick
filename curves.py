@@ -22,6 +22,9 @@ import numpy as np  # noqa: E402
 import evaluate  # noqa: E402
 
 
+TAKEOFF = 0.5  # success on the nominal plan that counts as "the run learned the task"
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("runs", nargs="+", type=Path)
@@ -46,7 +49,8 @@ def main():
                 s = evaluate.evaluate(ck, "nominal", a.n, a.n, env=env)
             pts.append((s["env_steps"], s["success_rate"], wall.get(s["epoch"], float("nan"))))
         steps, succ, walls = map(np.array, zip(*pts))
-        group = cfg["algo"] + (f" {cfg['tag']}" if cfg.get("tag") else "")
+        # Nominal-trained runs keep the Phase 1 group names ("ours", "brax").
+        group = cfg["algo"] + (" dr-on" if cfg.get("dr") == "on" else "") + (f" {cfg['tag']}" if cfg.get("tag") else "")
         series[group].append({"run": run.name, "steps": steps.tolist(), "success": succ.tolist(), "wall": walls.tolist(), "timing": cfg.get("timing"), "device": cfg.get("device")})
         print(run.name, "final success", succ[-1])
 
@@ -60,6 +64,10 @@ def main():
             hit = [i for i, v in enumerate(r["success"]) if v >= thr and thr > 0]
             r["time_to_threshold_s"] = r["wall"][hit[0]] if hit else None
             r["steps_to_threshold"] = r["steps"][hit[0]] if hit else None
+            # Takeoff: success on this task jumps from ~0 to ~1 within one or two
+            # epochs, at a seed-dependent point. First checkpoint at >= 50%.
+            up = [i for i, v in enumerate(r["success"]) if v >= TAKEOFF]
+            r["takeoff_steps"] = r["steps"][up[0]] if up else None
     summary = {
         "threshold_success": thr,
         "groups": {
@@ -68,6 +76,7 @@ def main():
                 "final_success_per_run": [r["success"][-1] for r in rs],
                 "time_to_threshold_s": [r["time_to_threshold_s"] for r in rs],
                 "steps_to_threshold": [r["steps_to_threshold"] for r in rs],
+                "takeoff_steps": [r["takeoff_steps"] for r in rs],
             }
             for g, rs in series.items()
         },

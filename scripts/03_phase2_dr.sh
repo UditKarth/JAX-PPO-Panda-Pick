@@ -4,7 +4,7 @@
 #   bash scripts/03_phase2_dr.sh ours     # if G1 passed
 #   bash scripts/03_phase2_dr.sh brax     # if G1 failed (the plan's cut-line)
 # Resumable. Nominal seeds 0-1 are reused from Phase 1 when present.
-# Produces: results/figures/g2_<trainer>.{png,json} (pre-registered pooled McNemar), GIFs.
+# Produces: results/figures/phase2_curves_<trainer>.{png,json}, results/figures/g2_<trainer>.{png,json} (pre-registered pooled McNemar), GIFs.
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 need_venv
 export JAX_DEFAULT_MATMUL_PRECISION=highest
@@ -21,6 +21,9 @@ for s in 0 1; do
 done
 
 RUNS=$(ls -d runs/${T}_dr-{off,on}_s{0,1})
+# Nominal-plan learning curves for all four runs (Phase 1 evals are cached).
+# Also feeds G2's takeoff guard: a run that never learned the task is flagged.
+run_logged phase2_curves "$PY" curves.py $RUNS --n 256 --name phase2_curves_$T
 run_logged phase2_eval "$PY" evaluate.py $(for r in $RUNS; do echo $r/final.pkl; done) --plan grid --n 64
 run_logged phase2_g2 "$PY" analyze.py g2 --algo $T $RUNS
 run_logged phase2_normcheck "$PY" analyze.py normcheck runs/${T}_dr-on_s{0,1}

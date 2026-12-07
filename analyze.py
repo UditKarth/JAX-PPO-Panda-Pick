@@ -12,6 +12,14 @@ G1: per-seed success on the nominal plan, mean, seed spread, and a pooled paired
 G2 (pre-registered): mean success over out-of-training-range cells, DR vs
     nominal, paired per (training seed, episode seed, cell); exact McNemar per
     cell and pooled. Also writes heatmaps.
+    Guard (pre-registered 2026-12-06, after Phase 1 and before any DR run):
+    in Phase 1, success stayed at 0 until a seed-dependent epoch and then
+    jumped to ~1; one Brax seed took off only at epoch 30 of 30. A G2 run that
+    never takes off would make G2 measure takeoff luck, not robustness. So G2
+    records each run's last-checkpoint nominal success (from curves.py) and
+    flags runs below curves.TAKEOFF. The primary metric is unchanged and still
+    uses every run; if any run is flagged, G2 is reported as confounded, with
+    a secondary pooled result over the training seeds where both arms took off.
 """
 
 from __future__ import annotations
@@ -42,6 +50,15 @@ def load_dist(run: Path, plan: str) -> dict:
     rows = [json.loads(l) for l in f.open()]
     # A terminated episode cannot count as close: treat its distance as infinite.
     return {(r["episode_seed"], r["friction"], r["mass_scale"]): (r["final_dist"] if not r["terminated"] else float("inf")) for r in rows}
+
+
+def last_ckpt_nominal(run: Path) -> float:
+    cks = sorted(run.glob("ckpt_*.pkl"))
+    assert cks, f"{run}: no checkpoints"
+    f = run / "eval_nominal" / cks[-1].stem / "summary.json"
+    if not f.exists():
+        raise FileNotFoundError(f"{f}: run curves.py on {run} first (scripts/03 does)")
+    return json.loads(f.read_text())["success_rate"]
 
 
 def mcnemar(a: list[bool], b: list[bool]) -> dict:
@@ -118,6 +135,11 @@ def g2(runs: list[Path], algo: str):
     arms = {k: dict(v) for k, v in arms.items()}
     seeds = sorted(set(arms["off"]) & set(arms["on"]))
     assert seeds, "need nominal and DR runs with matching training seeds"
+    learned, run_seed = {}, {}
+    for r in sorted(runs):
+        c = json.loads((r / "config.json").read_text())
+        if c["algo"] == algo and c["seed"] in seeds:
+            learned[r.name], run_seed[r.name] = last_ckpt_nominal(r), c["seed"]
     cells = [(mu, ms) for mu in rig.EVAL_FRICTIONS for ms in rig.EVAL_MASS_SCALES]
     res = {"algo": algo, "training_seeds": seeds, "cells": {}}
     pooled_off, pooled_on = [], []
@@ -142,6 +164,27 @@ def g2(runs: list[Path], algo: str):
         "n_paired": len(pooled_off),
         **mcnemar(pooled_off, pooled_on),
     }
+    from curves import TAKEOFF
+
+    flagged = [k for k, v in learned.items() if v < TAKEOFF]
+    took_off = [s for s in seeds if s not in {run_seed[k] for k in flagged}]
+    sec_off, sec_on = [], []
+    for s in took_off:
+        for k in sorted(k for k in arms["off"][s] if out_of_range(k[1], k[2])):
+            sec_off.append(arms["off"][s][k])
+            sec_on.append(arms["on"][s][k])
+    res["takeoff_guard"] = {
+        "last_ckpt_nominal_success": learned,
+        "threshold": TAKEOFF,
+        "flagged_runs": flagged,
+        "confounded": bool(flagged),
+        "secondary_seeds_both_took_off": took_off,
+        "secondary_preregistered": (
+            {"nominal": float(np.mean(sec_off)), "dr": float(np.mean(sec_on)), "n_paired": len(sec_off), **mcnemar(sec_off, sec_on)} if flagged and sec_off else None
+        ),
+    }
+    if flagged:
+        print(f"WARNING: G2 confounded: {flagged} never reached {TAKEOFF:.0%} nominal success; see takeoff_guard in g2_{algo}.json")
     in_off = [v["nominal"] for v in res["cells"].values() if not v["out_of_range"]]
     in_on = [v["dr"] for v in res["cells"].values() if not v["out_of_range"]]
     res["in_range_mean"] = {"nominal": float(np.mean(in_off)), "dr": float(np.mean(in_on))}
