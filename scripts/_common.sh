@@ -49,12 +49,21 @@ collect() {
 # clock has unreliable throughput numbers. Move it (and its copy in results/)
 # aside so it is retrained; nothing is deleted.
 supersede_if_stale() {
-  local run="$1" name stamp
+  local run="$1" name stamp reason
   name="$(basename "$run")"
   [ -f "$run/config.json" ] || return 0
-  grep -q '"clock": "monotonic"' "$run/config.json" && return 0
+  if ! grep -q '"clock": "monotonic"' "$run/config.json"; then
+    reason="trained before monotonic timing"
+  elif grep -q '"algo": "ours"' "$run/config.json" && ! grep -q '"nonfinite_guard": true' "$run/config.json" \
+       && grep -q 'NaN' "$run/metrics.jsonl"; then
+    # Our PPO before the non-finite reward guard: an MJX divergence NaN'd every parameter.
+    # Runs without NaN are kept: the guard is a no-op when rewards are finite.
+    reason="NaN-poisoned before the non-finite reward guard"
+  else
+    return 0
+  fi
   stamp="$(date +%Y%m%d-%H%M%S)"
-  echo "superseding $run (trained before monotonic timing) -> runs/_superseded/${name}_$stamp"
+  echo "superseding $run ($reason) -> runs/_superseded/${name}_$stamp"
   mkdir -p runs/_superseded "$RESULTS/runs_superseded"
   mv "$run" "runs/_superseded/${name}_$stamp"
   if [ -d "$RESULTS/runs/$name" ]; then

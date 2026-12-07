@@ -1,6 +1,7 @@
 """Component parity: each piece of ppo.py against a NumPy reference and Brax's own code."""
 
 import sys
+from typing import NamedTuple
 from pathlib import Path
 
 import jax
@@ -116,3 +117,42 @@ def test_schedule_matches_reference_arithmetic():
     assert s["total_env_steps"] == 24_576_000
     alt = dict(rig.PPO, num_evals=31, num_resets_per_eval=1)
     assert rig.schedule(alt)["total_env_steps"] == s["total_env_steps"]
+
+
+class _NaNEnv:
+    """Batched stub env: every 4th step env 0 diverges, as MJX does under DR:
+    done=1 and the obs already swapped for the reset obs by the auto-reset
+    wrapper, but the reward is NaN."""
+
+    observation_size, action_size = 3, 2
+
+    class S(NamedTuple):
+        obs: jax.Array
+        reward: jax.Array
+        done: jax.Array
+        info: dict
+
+    def reset(self, keys):
+        n = keys.shape[0]
+        return self.S(jp.zeros((n, 3)), jp.zeros(n), jp.zeros(n), {"truncation": jp.zeros(n), "t": jp.zeros(n)})
+
+    def step(self, s, a):
+        t = s.info["t"] + 1
+        blow = (jp.arange(a.shape[0]) == 0) & (t % 4 == 0)
+        reward = jp.where(blow, jp.nan, -jp.sum(a**2, -1))
+        obs = jp.where(blow[:, None], 0.0, s.obs + a.sum(-1, keepdims=True) * 0.1)
+        return self.S(obs, reward, blow.astype(jp.float32), {"truncation": jp.zeros_like(t), "t": t})
+
+
+def test_nonfinite_reward_does_not_poison_training():
+    import rig
+
+    cfg = dict(rig.PPO, num_envs=8, batch_size=8, num_minibatches=2, unroll_length=5, num_timesteps=8 * 5 * 2 * 3, num_evals=2, num_resets_per_eval=1, num_updates_per_batch=2)
+    sched = rig.schedule(cfg)
+    init, epoch, reset = ppo.make_trainer(_NaNEnv(), cfg, sched)
+    ts = init(jax.random.PRNGKey(0))
+    ts, _, m = epoch(ts, reset(jax.random.split(jax.random.PRNGKey(1), 8)), jax.random.PRNGKey(2))
+    assert float(m["nonfinite_reward_frac"]) > 0, "stub should have produced NaN rewards"
+    leaves = jax.tree_util.tree_leaves((ts.params, ts.norm))
+    assert all(bool(jp.all(jp.isfinite(x))) for x in leaves)
+    assert np.isfinite(float(m["total_loss"]))

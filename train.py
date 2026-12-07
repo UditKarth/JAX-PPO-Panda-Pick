@@ -104,6 +104,7 @@ def main():
         # All timings use time.monotonic(): on WSL2, time.time() was seen to step
         # backwards mid-run (Phase 0: wall 192.2 s -> 187.5 s, Brax sps < 0).
         "clock": "monotonic",
+        "nonfinite_guard": a.algo == "ours",  # ppo.py zeroes NaN rewards from MJX divergence
     }
     (out / "config.json").write_text(json.dumps(meta, indent=2, default=list))
     log = open(out / "metrics.jsonl", "w")

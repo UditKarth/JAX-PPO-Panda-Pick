@@ -16,6 +16,8 @@ components reproduced here, each tagged [B:file] for the diff checklist:
   - Rollout: batch_size·num_minibatches/num_envs sequential unrolls of
     `unroll_length` steps per training step; data laid out [env·unroll, T]
     and shuffled along that axis each epoch.                           [train.py training_step/sgd_step]
+  - One deliberate deviation: a non-finite reward (MJX divergence, seen
+    under domain randomization) is zeroed and counted; see env_step.
   - Auto-reset to a cached first state, and a full env reset after every
     epoch (the env wrapper is Playground's, shared with Brax).          [train.py main loop]
 
@@ -152,6 +154,7 @@ class Transition(NamedTuple):
     discount: jax.Array
     truncation: jax.Array
     next_obs: jax.Array
+    nonfinite: jax.Array  # 1.0 where the env returned a non-finite reward
 
 
 class TrainState(NamedTuple):
@@ -194,14 +197,22 @@ def make_trainer(env, cfg: dict, sched: dict):
         loc, scale = _split(logits)
         raw = loc + scale * jax.random.normal(k_act, loc.shape)
         nstate = env.step(env_state, jp.tanh(raw))
+        # Non-finite guard (deviation from Brax, which has none): when MJX
+        # diverges, PandaPickCube sets done on NaN qpos/qvel and the auto-reset
+        # wrapper swaps in the first state's data and obs, but the step's reward
+        # stays NaN (jp.clip passes NaN). One NaN reward poisons GAE and then
+        # every parameter. Count it, and treat the step as a termination with 0
+        # reward. A no-op whenever rewards are finite (all of Phase 1).
+        bad = ~jp.isfinite(nstate.reward)
         tr = Transition(
             obs=env_state.obs,
             raw_action=raw,
             log_prob=log_prob(logits, raw),
-            reward=nstate.reward,
+            reward=jp.where(bad, 0.0, nstate.reward),
             discount=1.0 - nstate.done,
             truncation=nstate.info["truncation"],
             next_obs=nstate.obs,
+            nonfinite=bad.astype(jp.float32),
         )
         return (ts, nstate, key), tr
 
@@ -261,6 +272,8 @@ def make_trainer(env, cfg: dict, sched: dict):
         m["reward_per_step"] = data.reward.mean()
         m["done_frac"] = 1.0 - data.discount.mean()
         m["truncation_frac"] = data.truncation.mean()
+        m["nonfinite_reward_frac"] = data.nonfinite.mean()
+        m["nonfinite_obs_frac"] = (~jp.isfinite(data.next_obs)).any(-1).mean()
         return (ts, env_state, key), m
 
     @jax.jit

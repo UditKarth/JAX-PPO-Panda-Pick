@@ -56,6 +56,7 @@ Every run's folder in `results/runs/<algo>_dr-<off|on>_s<seed>/` holds `config.j
 - **Budget:** the Playground reference config (2048 envs, 32 × 512 minibatches, unroll 10, 8 epochs) runs **24.58M** env steps (30 epochs × 5 × 163,840), not the nominal 20M. Both learners run exactly that.
 - **DR:** friction μ ~ U(0.4, 1.2) on the cube *and* both finger pads, and cube mass × U(0.5, 2.0). MuJoCo takes the max of the two geoms' friction for a contact, so randomizing the cube alone would be masked by the pads' 1.0 (`tests/test_env.py` checks this).
 - **G2 metric:** mean success over grid cells outside the training ranges, DR vs nominal, paired per episode, exact McNemar.
+- **MJX divergence:** at low friction and light cube mass, MJX (5 solver iterations, 5 ms step) sometimes produces NaN states. The env ends those episodes and resets, but returns a NaN reward. Our PPO zeroes and counts such rewards (`nonfinite_reward_frac` in `metrics.jsonl`); Brax has no such guard. Evaluation counts a diverged episode as a failure, and `episodes.jsonl` marks it `terminated`.
 
 ## Pinned stack
 
