@@ -10,6 +10,7 @@ export JAX_DEFAULT_MATMUL_PRECISION=highest
 for s in 0 1 2; do
   for algo in ours brax; do
     R=runs/${algo}_dr-off_s$s
+    supersede_if_stale $R
     [ -f $R/final.pkl ] || run_logged phase1_train_${algo}_s$s "$PY" train.py --algo $algo --seed $s
   done
   collect  # after each seed, so a crash later still leaves results to publish

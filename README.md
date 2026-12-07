@@ -23,6 +23,8 @@ bash scripts/03b_phase2_fallback_sweep.sh
 
 Then `git pull` on any other machine to get `results/`.
 
+All timings use a monotonic clock (WSL2's `time.time()` stepped backwards mid-run). A run whose `config.json` lacks `"clock": "monotonic"` is moved to `runs/_superseded/` (and `results/runs_superseded/`) and retrained the next time a script needs it.
+
 | Script | Trains | Writes to `results/` |
 |---|---|---|
 | `00_setup.sh` | – | `env.txt` (GPU, driver, versions, commit), `logs/setup*.log` |

@@ -9,9 +9,11 @@ export JAX_DEFAULT_MATMUL_PRECISION=highest
 
 for n in 512 8192; do
   R=runs/brax_dr-off_s0_envs$n
+  supersede_if_stale $R
   [ -f $R/final.pkl ] || run_logged sweep_train_envs$n "$PY" train.py --algo brax --seed 0 --tag envs$n --set num_envs=$n
   collect
 done
+supersede_if_stale runs/brax_dr-off_s0
 [ -f runs/brax_dr-off_s0/final.pkl ] || run_logged sweep_train_envs2048 "$PY" train.py --algo brax --seed 0
 run_logged sweep_curves "$PY" curves.py runs/brax_dr-off_s0 runs/brax_dr-off_s0_envs512 runs/brax_dr-off_s0_envs8192 --n 256 --name sweep_num_envs
 collect

@@ -29,6 +29,28 @@ def _to_numpy(tree):
     return jax.tree_util.tree_map(lambda x: np.asarray(x), tree)
 
 
+def throughput(metrics_path: Path, sched: dict) -> dict:
+    """Steady-state env-steps/s from monotonic per-epoch wall time.
+
+    Epochs 1-2 are excluded (epoch 1 holds the JIT compile; Brax's epoch 2 was
+    also slow in Phase 0). compile_overhead_s = total - steps / steady rate.
+    """
+    import statistics
+
+    rows = [json.loads(l) for l in open(metrics_path)]
+    per_epoch = sched["train_steps_per_epoch"] * sched["env_steps_per_train_step"]
+    steady = [r["epoch_wall"] for r in rows if r["epoch"] >= 3]
+    if not steady:
+        return {}
+    sps = per_epoch / statistics.median(steady)
+    total = rows[-1]["wall"]
+    return {
+        "steady_env_steps_per_s": sps,
+        "epoch_wall_s": [round(r["epoch_wall"], 3) for r in rows if r["epoch"] >= 1],
+        "compile_overhead_s": total - sched["total_env_steps"] / sps,
+    }
+
+
 def parse():
     p = argparse.ArgumentParser()
     p.add_argument("--algo", choices=["ours", "brax"], required=True)
@@ -79,10 +101,14 @@ def main():
         "backend": backend,
         "device": str(jax.devices()[0]),
         "matmul_precision": jax.config.jax_default_matmul_precision,
+        # All timings use time.monotonic(): on WSL2, time.time() was seen to step
+        # backwards mid-run (Phase 0: wall 192.2 s -> 187.5 s, Brax sps < 0).
+        "clock": "monotonic",
     }
     (out / "config.json").write_text(json.dumps(meta, indent=2, default=list))
     log = open(out / "metrics.jsonl", "w")
-    t_start = time.time()
+    t_start = time.monotonic()
+    last = {"t": t_start}
 
     def save_ckpt(epoch: int, env_steps: int, params):
         ck = {"algo": a.algo, "rig_hash": rig.rig_hash(), "epoch": epoch, "env_steps": env_steps, "params": _to_numpy(params), "ppo": cfg}
@@ -90,7 +116,12 @@ def main():
             pickle.dump(ck, f)
 
     def log_row(epoch: int, env_steps: int, metrics: dict):
-        row = {"epoch": epoch, "env_steps": env_steps, "wall": time.time() - t_start, **metrics}
+        # wall / epoch_wall: monotonic time since start / since the previous epoch
+        # finished. Same definition for both learners (includes env reset and
+        # checkpoint save), so their throughput is compared like for like.
+        now = time.monotonic()
+        row = {"epoch": epoch, "env_steps": env_steps, "wall": now - t_start, "epoch_wall": now - last["t"], **metrics}
+        last["t"] = now
         log.write(json.dumps(row) + "\n")
         log.flush()
         print(json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in row.items()}), flush=True)
@@ -130,7 +161,7 @@ def main():
         n_epochs = sched["n_epochs"]
         alt = dict(cfg, num_evals=n_epochs + 1, num_resets_per_eval=1)
         assert rig.schedule(alt)["total_env_steps"] == sched["total_env_steps"], (rig.schedule(alt), sched)
-        t0 = time.time()
+        t0 = time.monotonic()
         brax_ppo.train(
             environment=env,
             num_timesteps=cfg["num_timesteps"],
@@ -162,9 +193,10 @@ def main():
             progress_fn=progress_fn,
             policy_params_fn=policy_params_fn,
         )
-        timing = {"total_seconds_incl_compile": time.time() - t0}
+        timing = {"total_seconds_incl_compile": time.monotonic() - t0}
 
-    timing["wall_seconds"] = time.time() - t_start
+    timing["wall_seconds"] = time.monotonic() - t_start
+    timing.update(throughput(out / "metrics.jsonl", sched))
     meta["timing"] = timing
     (out / "config.json").write_text(json.dumps(meta, indent=2, default=list))
     last = sorted(out.glob("ckpt_*.pkl"))[-1]

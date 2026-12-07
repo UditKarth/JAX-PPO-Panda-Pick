@@ -301,10 +301,10 @@ def train(
     t_train = 0.0
     for i in range(sched["n_epochs"]):
         key, k_epoch, k_env = jax.random.split(key, 3)
-        t0 = time.time()
+        t0 = time.perf_counter()  # monotonic: WSL2 can step time.time() backwards
         ts, env_state, m = epoch(ts, env_state, k_epoch)
         jax.block_until_ready(m)
-        dt = time.time() - t0
+        dt = time.perf_counter() - t0
         if i == 0:
             t_compile = dt  # includes first execution; reported separately
         else:

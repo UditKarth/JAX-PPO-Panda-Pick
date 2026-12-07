@@ -5,6 +5,10 @@
 
 G1: per-seed success on the nominal plan, mean, seed spread, and a pooled paired
     McNemar (ours vs brax, same episode seeds, seeds matched by index).
+    Secondary (pre-registered 2026-12-06, after Phase 0 and before any of our
+    runs): Brax saturates the 5 cm gate (99.7%), so also report success at
+    2 cm, median final distance, and a paired Wilcoxon on final distance.
+    The gate itself is unchanged.
 G2 (pre-registered): mean success over out-of-training-range cells, DR vs
     nominal, paired per (training seed, episode seed, cell); exact McNemar per
     cell and pooled. Also writes heatmaps.
@@ -33,6 +37,13 @@ def load(run: Path, plan: str) -> dict:
     return {(r["episode_seed"], r["friction"], r["mass_scale"]): r["success"] for r in rows}
 
 
+def load_dist(run: Path, plan: str) -> dict:
+    f = run / f"eval_{plan}" / "final" / "episodes.jsonl"
+    rows = [json.loads(l) for l in f.open()]
+    # A terminated episode cannot count as close: treat its distance as infinite.
+    return {(r["episode_seed"], r["friction"], r["mass_scale"]): (r["final_dist"] if not r["terminated"] else float("inf")) for r in rows}
+
+
 def mcnemar(a: list[bool], b: list[bool]) -> dict:
     a, b = np.asarray(a), np.asarray(b)
     n01 = int(np.sum(~a & b))  # b wins
@@ -49,6 +60,7 @@ def out_of_range(mu: float, ms: float) -> bool:
 
 def g1(runs: list[Path]):
     by = {"ours": [], "brax": []}
+    runs_by_name = {r.name: r for r in runs}
     for r in sorted(runs):
         algo = json.loads((r / "config.json").read_text())["algo"]
         by[algo].append((r.name, load(r, "nominal")))
@@ -63,6 +75,31 @@ def g1(runs: list[Path]):
         a_all += [da[k] for k in keys]
         b_all += [db[k] for k in keys]
     table["pooled_mcnemar_ours_vs_brax"] = mcnemar(a_all, b_all)
+
+    # Secondary metrics (see module docstring).
+    from scipy.stats import wilcoxon
+
+    dist = {algo: [load_dist(Path(runs_by_name[n]), "nominal") for n, _ in items] for algo, items in by.items()}
+    for algo in by:
+        ds = [np.array([d[k] for k in sorted(d)]) for d in dist[algo]]
+        table[algo]["success_at_2cm"] = [float(np.mean(x < 0.02)) for x in ds]
+        table[algo]["median_final_dist_m"] = [float(np.median(x)) for x in ds]
+    da_all, db_all = [], []
+    for d_ours, d_brax in zip(dist["ours"], dist["brax"]):
+        keys = sorted(d_ours)
+        da_all += [d_ours[k] for k in keys]
+        db_all += [d_brax[k] for k in keys]
+    if da_all:
+        a2, b2 = np.array(da_all), np.array(db_all)
+        finite = np.isfinite(a2) & np.isfinite(b2)
+        diff = a2[finite] - b2[finite]
+        table["secondary_paired_final_dist"] = {
+            "median_diff_ours_minus_brax_m": float(np.median(diff)) if diff.size else None,
+            "wilcoxon_p": float(wilcoxon(a2[finite], b2[finite]).pvalue) if diff.size and np.any(diff != 0) else 1.0,
+            "n_pairs": int(finite.sum()),
+            "n_terminated_excluded": int((~finite).sum()),
+        }
+        table["pooled_mcnemar_2cm_ours_vs_brax"] = mcnemar(list(a2 < 0.02), list(b2 < 0.02))
     if table["ours"]["mean"] is not None and table["brax"]["mean"] is not None:
         thresh = table["brax"]["mean"] - table["brax"]["spread"]
         table["G1"] = {"threshold": thresh, "pass": table["ours"]["mean"] >= thresh}

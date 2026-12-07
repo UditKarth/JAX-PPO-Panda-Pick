@@ -35,6 +35,7 @@ run_logged() {
 collect() {
   [ -d runs ] || return 0
   rsync -a --prune-empty-dirs \
+    --exclude='_superseded/' \
     --include='*/' \
     --include='config.json' --include='metrics.jsonl' --include='final.pkl' \
     --include='summary.json' --include='eval_*/final/episodes.jsonl' \
@@ -42,4 +43,21 @@ collect() {
     --exclude='*' \
     runs/ "$RESULTS/runs/"
   echo "collected run artefacts into ${RESULTS#$REPO/}/runs ($(du -sh "$RESULTS" | cut -f1) total in results/)"
+}
+
+# supersede_if_stale <run_dir>: a run trained before timings moved to a monotonic
+# clock has unreliable throughput numbers. Move it (and its copy in results/)
+# aside so it is retrained; nothing is deleted.
+supersede_if_stale() {
+  local run="$1" name stamp
+  name="$(basename "$run")"
+  [ -f "$run/config.json" ] || return 0
+  grep -q '"clock": "monotonic"' "$run/config.json" && return 0
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  echo "superseding $run (trained before monotonic timing) -> runs/_superseded/${name}_$stamp"
+  mkdir -p runs/_superseded "$RESULTS/runs_superseded"
+  mv "$run" "runs/_superseded/${name}_$stamp"
+  if [ -d "$RESULTS/runs/$name" ]; then
+    mv "$RESULTS/runs/$name" "$RESULTS/runs_superseded/${name}_$stamp"
+  fi
 }

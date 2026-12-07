@@ -14,6 +14,7 @@ T=${1:?usage: 03_phase2_dr.sh ours|brax   (the trainer chosen at gate G1)}
 for s in 0 1; do
   for dr in off on; do
     R=runs/${T}_dr-${dr}_s$s
+    supersede_if_stale $R
     [ -f $R/final.pkl ] || run_logged phase2_train_${T}_dr-${dr}_s$s "$PY" train.py --algo $T --seed $s --dr $dr
   done
   collect
