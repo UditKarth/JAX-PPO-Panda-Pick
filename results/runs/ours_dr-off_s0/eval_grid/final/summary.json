@@ -1,0 +1,41 @@
+{
+  "checkpoint": "runs/ours_dr-off_s0/final.pkl",
+  "algo": "ours",
+  "epoch": 30,
+  "env_steps": 24576000,
+  "rig_hash": "92f2dea1d595",
+  "plan": "grid",
+  "n_episodes": 1280,
+  "success_rate": 0.603125,
+  "mean_final_dist": NaN,
+  "terminated_rate": 0.11171875,
+  "reached_box_rate": 0.98671875,
+  "cells": {
+    "mu=0.2|m=0.5": 0.0,
+    "mu=0.2|m=1.0": 0.0,
+    "mu=0.2|m=2.0": 0.0,
+    "mu=0.2|m=3.0": 0.0,
+    "mu=0.4|m=0.5": 0.453125,
+    "mu=0.4|m=1.0": 0.8125,
+    "mu=0.4|m=2.0": 0.0,
+    "mu=0.4|m=3.0": 0.0,
+    "mu=0.8|m=0.5": 0.90625,
+    "mu=0.8|m=1.0": 0.984375,
+    "mu=0.8|m=2.0": 1.0,
+    "mu=0.8|m=3.0": 0.375,
+    "mu=1.2|m=0.5": 1.0,
+    "mu=1.2|m=1.0": 1.0,
+    "mu=1.2|m=2.0": 0.96875,
+    "mu=1.2|m=3.0": 0.78125,
+    "mu=1.6|m=0.5": 1.0,
+    "mu=1.6|m=1.0": 0.96875,
+    "mu=1.6|m=2.0": 0.96875,
+    "mu=1.6|m=3.0": 0.84375
+  },
+  "seed_range": [
+    100000,
+    100063
+  ],
+  "success_tol_m": 0.05,
+  "policy": "deterministic tanh(mean)"
+}

@@ -1,0 +1,199 @@
+{
+  "algo": "ours",
+  "training_seeds": [
+    0,
+    1
+  ],
+  "cells": {
+    "mu=0.2|m=0.5": {
+      "nominal": 0.0,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 0,
+      "b_only": 0,
+      "p_exact": 1.0
+    },
+    "mu=0.2|m=1.0": {
+      "nominal": 0.0,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 0,
+      "b_only": 0,
+      "p_exact": 1.0
+    },
+    "mu=0.2|m=2.0": {
+      "nominal": 0.0,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 0,
+      "b_only": 0,
+      "p_exact": 1.0
+    },
+    "mu=0.2|m=3.0": {
+      "nominal": 0.0,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 0,
+      "b_only": 0,
+      "p_exact": 1.0
+    },
+    "mu=0.4|m=0.5": {
+      "nominal": 0.4921875,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 63,
+      "b_only": 0,
+      "p_exact": 2.168404344971009e-19
+    },
+    "mu=0.4|m=1.0": {
+      "nominal": 0.7734375,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 99,
+      "b_only": 0,
+      "p_exact": 3.1554436208840472e-30
+    },
+    "mu=0.4|m=2.0": {
+      "nominal": 0.0,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 0,
+      "b_only": 0,
+      "p_exact": 1.0
+    },
+    "mu=0.4|m=3.0": {
+      "nominal": 0.0,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 0,
+      "b_only": 0,
+      "p_exact": 1.0
+    },
+    "mu=0.8|m=0.5": {
+      "nominal": 0.9453125,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 121,
+      "b_only": 0,
+      "p_exact": 7.52316384526264e-37
+    },
+    "mu=0.8|m=1.0": {
+      "nominal": 0.9765625,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 125,
+      "b_only": 0,
+      "p_exact": 4.70197740328915e-38
+    },
+    "mu=0.8|m=2.0": {
+      "nominal": 0.984375,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 126,
+      "b_only": 0,
+      "p_exact": 2.350988701644575e-38
+    },
+    "mu=0.8|m=3.0": {
+      "nominal": 0.359375,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 46,
+      "b_only": 0,
+      "p_exact": 2.842170943040401e-14
+    },
+    "mu=1.2|m=0.5": {
+      "nominal": 1.0,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 128,
+      "b_only": 0,
+      "p_exact": 5.877471754111438e-39
+    },
+    "mu=1.2|m=1.0": {
+      "nominal": 1.0,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 128,
+      "b_only": 0,
+      "p_exact": 5.877471754111438e-39
+    },
+    "mu=1.2|m=2.0": {
+      "nominal": 0.984375,
+      "dr": 0.0,
+      "out_of_range": false,
+      "a_only": 126,
+      "b_only": 0,
+      "p_exact": 2.350988701644575e-38
+    },
+    "mu=1.2|m=3.0": {
+      "nominal": 0.796875,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 102,
+      "b_only": 0,
+      "p_exact": 3.944304526105059e-31
+    },
+    "mu=1.6|m=0.5": {
+      "nominal": 0.9921875,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 127,
+      "b_only": 0,
+      "p_exact": 1.1754943508222875e-38
+    },
+    "mu=1.6|m=1.0": {
+      "nominal": 0.984375,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 126,
+      "b_only": 0,
+      "p_exact": 2.350988701644575e-38
+    },
+    "mu=1.6|m=2.0": {
+      "nominal": 0.9765625,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 125,
+      "b_only": 0,
+      "p_exact": 4.70197740328915e-38
+    },
+    "mu=1.6|m=3.0": {
+      "nominal": 0.8671875,
+      "dr": 0.0,
+      "out_of_range": true,
+      "a_only": 111,
+      "b_only": 0,
+      "p_exact": 7.703719777548943e-34
+    }
+  },
+  "preregistered": {
+    "metric": "mean success over out-of-range cells",
+    "nominal": 0.4524147727272727,
+    "dr": 0.0,
+    "n_paired": 1408,
+    "a_only": 637,
+    "b_only": 0,
+    "p_exact": 3.506894958413445e-192
+  },
+  "takeoff_guard": {
+    "last_ckpt_nominal_success": {
+      "ours_dr-off_s0": 0.9921875,
+      "ours_dr-off_s1": 1.0,
+      "ours_dr-on_s0": 0.0,
+      "ours_dr-on_s1": 0.0
+    },
+    "threshold": 0.5,
+    "flagged_runs": [
+      "ours_dr-on_s0",
+      "ours_dr-on_s1"
+    ],
+    "confounded": true,
+    "secondary_seeds_both_took_off": [],
+    "secondary_preregistered": null
+  },
+  "in_range_mean": {
+    "nominal": 0.7951388888888888,
+    "dr": 0.0
+  },
+  "nominal_cell": null
+}

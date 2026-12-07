@@ -1,0 +1,10 @@
+WARNING: G2 confounded: ['ours_dr-on_s0', 'ours_dr-on_s1'] never reached 50% nominal success; see takeoff_guard in g2_ours.json
+{
+  "metric": "mean success over out-of-range cells",
+  "nominal": 0.4524147727272727,
+  "dr": 0.0,
+  "n_paired": 1408,
+  "a_only": 637,
+  "b_only": 0,
+  "p_exact": 3.506894958413445e-192
+}
