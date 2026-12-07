@@ -1,3 +1,6 @@
 /home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
   return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
 {"checkpoint": "runs/brax_dr-off_s0/final.pkl", "algo": "brax", "epoch": 30, "env_steps": 24576000, "rig_hash": "92f2dea1d595", "plan": "nominal", "n_episodes": 1024, "success_rate": 0.9970703125, "mean_final_dist": 0.008979402879958798, "terminated_rate": 0.0, "reached_box_rate": 0.9970703125, "seed_range": [100000, 101023], "success_tol_m": 0.05, "policy": "deterministic tanh(mean)"}
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+{"checkpoint": "runs/brax_dr-off_s0/final.pkl", "algo": "brax", "epoch": 30, "env_steps": 24576000, "rig_hash": "92f2dea1d595", "plan": "nominal", "n_episodes": 1024, "success_rate": 0.9912109375, "mean_final_dist": 0.011032850731311328, "terminated_rate": 0.0, "reached_box_rate": 0.994140625, "seed_range": [100000, 101023], "success_tol_m": 0.05, "policy": "deterministic tanh(mean)"}

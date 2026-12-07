@@ -6,10 +6,10 @@
   "rig_hash": "92f2dea1d595",
   "plan": "nominal",
   "n_episodes": 1024,
-  "success_rate": 0.9970703125,
-  "mean_final_dist": 0.008979402879958798,
+  "success_rate": 0.9912109375,
+  "mean_final_dist": 0.011032850731311328,
   "terminated_rate": 0.0,
-  "reached_box_rate": 0.9970703125,
+  "reached_box_rate": 0.994140625,
   "cells": null,
   "seed_range": [
     100000,

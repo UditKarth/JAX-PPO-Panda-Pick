@@ -10,3 +10,16 @@ wrote /home/udste/JAX-PPO-Panda-Pick/results/videos/phase0_brax_s0_ep100001.gif
   return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
 final dist 0.003 m -> success=True (box z 0.248)
 wrote /home/udste/JAX-PPO-Panda-Pick/results/videos/phase0_brax_s0_ep100002.gif
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+final dist 0.012 m -> success=True (box z 0.279)
+wrote /home/udste/JAX-PPO-Panda-Pick/results/videos/phase0_brax_s0_ep100000.gif
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+final dist 0.013 m -> success=True (box z 0.367)
+wrote /home/udste/JAX-PPO-Panda-Pick/results/videos/phase0_brax_s0_ep100001.gif
+/home/udste/JAX-PPO-Panda-Pick/.venv/lib/python3.12/site-packages/jax/_src/abstract_arrays.py:140: RuntimeWarning: overflow encountered in cast
+  return literals.TypedNdArray(np.asarray(x, dtype), weak_type=False)
+E1206 17:27:06.463497    3224 cuda_timer.cc:87] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+final dist 0.005 m -> success=True (box z 0.249)
+wrote /home/udste/JAX-PPO-Panda-Pick/results/videos/phase0_brax_s0_ep100002.gif
